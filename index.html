@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deutsch Wortschatz Quiz</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #fff;
+    color: #333;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+  }
+  header {
+    background-color: #f28c00;
+    color: white;
+    padding: 15px;
+    font-size: 24px;
+    font-weight: bold;
+  }
+  #quiz-container {
+    margin: 30px auto;
+    width: 80%;
+    max-width: 600px;
+    background-color: #fff7e6;
+    border: 2px solid #f28c00;
+    border-radius: 15px;
+    padding: 20px;
+  }
+  button {
+    background-color: #f28c00;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 10px 20px;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 10px;
+  }
+  button:hover {
+    background-color: #e67e00;
+  }
+  .hidden {
+    display: none;
+  }
+  .question {
+    margin-bottom: 20px;
+  }
+  .option {
+    display: block;
+    margin: 8px 0;
+    padding: 8px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    cursor: pointer;
+  }
+  .option:hover {
+    background-color: #fcd9a3;
+  }
+  #result {
+    margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+
+<header>🎯 Deutsch Wortschatz Quiz</header>
+<div id="info">
+  ⏱ Zeit: <span id="timer">0</span> s | Punkte: <span id="score">0</span> / 7
+</div>
+
+<div id="quiz-container">
+  <div id="question-container"></div>
+  <button id="next-btn" class="hidden">Nächste Frage ➜</button>
+  <div id="end-screen" class="hidden">
+    <h2>🎉 Fertig!</h2>
+    <p>Deine Punkte: <span id="final-score"></span> / 7</p>
+    <p>Deine Zeit: <span id="final-time"></span> Sekunden</p>
+    <h3>👉 Richtige Antworten:</h3>
+    <ul id="answers-list" style="text-align:left; display:inline-block;"></ul>
+    <button onclick="location.reload()">🔁 Noch einmal spielen</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    question: "Welche Farbe ist 'rot'?",
+    options: ["red", "blue", "green", "yellow"],
+    answer: "red"
+  },
+  {
+    question: "Wie heißt 'Vater' auf Ungarisch?",
+    options: ["anya", "apa", "testvér", "nagymama"],
+    answer: "apa"
+  },
+  {
+    question: "Welches Tier ist 'Katze'?",
+    options: ["dog", "cat", "bird", "fish"],
+    answer: "cat"
+  },
+  {
+    question: "Was ist ein 'Apfel'?",
+    options: ["apple", "banana", "tomato", "grape"],
+    answer: "apple"
+  },
+  {
+    question: "Welches Gemüse ist 'Tomate'?",
+    options: ["apple", "cucumber", "tomato", "carrot"],
+    answer: "tomato"
+  },
+  {
+    question: "Was isst man oft zum Frühstück?",
+    options: ["Brot", "Milch", "Apfel", "Wasser"],
+    answer: "Brot"
+  },
+  {
+    question: "Was trinkt man?",
+    options: ["Suppe", "Wasser", "Apfel", "Brot"],
+    answer: "Wasser"
+  }
+];
+
+let currentQuestionIndex = 0;
+let score = 0;
+let time = 0;
+let timerInterval;
+
+function startTimer() {
+  timerInterval = setInterval(() => {
+    time++;
+    document.getElementById("timer").textContent = time;
+  }, 1000);
+}
+
+function showQuestion() {
+  const questionObj = questions[currentQuestionIndex];
+  const container = document.getElementById("question-container");
+  container.innerHTML = `
+    <div class="question">
+      <h3>${currentQuestionIndex + 1}. ${questionObj.question}</h3>
+      ${questionObj.options.map(opt => `<div class='option' onclick='selectAnswer("${opt}")'>${opt}</div>`).join("")}
+    </div>
+  `;
+}
+
+function selectAnswer(selected) {
+  const correct = questions[currentQuestionIndex].answer;
+  if (selected === correct) score++;
+  document.getElementById("score").textContent = score;
+  document.querySelectorAll(".option").forEach(opt => opt.style.pointerEvents = "none");
+  document.getElementById("next-btn").classList.remove("hidden");
+}
+
+function nextQuestion() {
+  currentQuestionIndex++;
+  if (currentQuestionIndex < questions.length) {
+    document.getElementById("next-btn").classList.add("hidden");
+    showQuestion();
+  } else {
+    endGame();
+  }
+}
+
+function endGame() {
+  clearInterval(timerInterval);
+  document.getElementById("question-container").classList.add("hidden");
+  document.getElementById("next-btn").classList.add("hidden");
+  document.getElementById("end-screen").classList.remove("hidden");
+  document.getElementById("final-score").textContent = score;
+  document.getElementById("final-time").textContent = time;
+  
+  const answersList = document.getElementById("answers-list");
+  answersList.innerHTML = questions.map(q => `<li>${q.question} <br><b>${q.answer}</b></li>`).join("");
+}
+
+window.onload = () => {
+  startTimer();
+  showQuestion();
+};
+
+document.getElementById("next-btn").addEventListener("click", nextQuestion);
+</script>
+
+</body>
+</html>
